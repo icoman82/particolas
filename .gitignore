@@ -1,0 +1,10 @@
+node_modules/
+.claude/
+.taste-skill/
+brand/
+docs/
+landing/mock-*.html
+landing/mockups.html
+landing/_share.html
+shots/
+.DS_Store

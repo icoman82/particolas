@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR" data-type="software">
+<script>document.documentElement.classList.add('js')</script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARTICOLAS — separe modelos 3D coloridos em peças que encaixam</title>
+<meta name="description" content="Abra um GLB ou 3MF, separe cada cor numa peça imprimível e corte com pinos, rosca ou junta de bola, já com a folga da sua impressora. Roda no navegador.">
+<meta name="page-type" content="software"><meta name="site-kind" content="software">
+<meta property="og:title" content="PARTICOLAS — peças coloridas que encaixam">
+<meta property="og:description" content="Separe modelos 3D coloridos em peças imprimíveis com conectores e tolerâncias calculadas. Roda no navegador.">
+<link rel="canonical" href="https://particolas.icoman.com.br/">
+<meta property="og:url" content="https://particolas.icoman.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://particolas.icoman.com.br/landing/assets/share.png">
+<meta name="theme-color" content="#0E1014">
+<link rel="icon" href="landing/assets/particolas-ico.svg" type="image/svg+xml">
+<link rel="preload" href="landing/assets/diabinho-partes.glb" as="fetch" crossorigin>
+<link rel="stylesheet" href="landing/css/base.css">
+<link rel="stylesheet" href="landing/css/landing.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+
+<div id="intro" aria-hidden="true"><canvas></canvas></div>
+
+<header class="top">
+  <div class="wrap nav">
+    <a href="./" aria-label="PARTICOLAS, início"><img src="landing/assets/particolas-logo-branco.svg" alt="PARTICOLAS" width="168" height="33"></a>
+    <nav class="links" aria-label="Seções">
+      <a href="#fluxo">Como funciona</a>
+      <a href="#conectores">Conectores</a>
+      <a href="app.html?tour=1">Tour</a>
+      <a class="btn pri" href="app.html"><span class="long">Abrir a ferramenta</span><span class="short">Abrir</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" data-enter>
+    <div class="wrap grid">
+      <div class="copy">
+        <h1 class="h1">Separe modelos coloridos em peças que encaixam</h1>
+        <p class="lead">Para impressão 3D multicor. Abra um GLB ou 3MF, separe cada cor numa peça e corte onde quiser. Pinos, roscas e juntas saem com a folga da sua impressora.</p>
+        <div class="actions">
+          <a class="btn pri" href="app.html">Abrir a ferramenta</a>
+          <a class="btn sec" href="app.html?tour=1">Fazer o tour de 2 minutos</a>
+        </div>
+        <dl class="facts">
+          <div><dt class="mono">folga do pino em PLA</dt><dd>0,12 mm</dd></div>
+          <div><dt class="mono">tipos de conector</dt><dd>7</dd></div>
+          <div><dt class="mono">o modelo fica no seu computador</dt><dd>0 upload</dd></div>
+        </dl>
+      </div>
+      <div class="stage" id="stage">
+        <canvas class="gl" id="gl" aria-label="Boneco 3D do Diabinho se desmontando em sete peças coloridas, com a cabeça rosqueada no corpo" role="img"></canvas>
+        <div class="tag" id="tagThread"><span class="mono">Rosca M16</span><span class="rule"></span><span class="v">para de frente</span></div>
+        <div class="tag" id="tagParts"><span class="mono">4 cores → 7 peças</span><span class="rule"></span><span class="v">folga <i>0,12 mm</i></span></div>
+        <span class="hint mono" id="hint">mova o mouse para desmontar</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="fluxo" class="screen">
+    <div class="wrap">
+      <h2 class="h2">Do modelo à impressora em quatro passos</h2>
+      <ol class="steps">
+        <li>
+          <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="14" width="44" height="52" rx="4" class="ln"/><path d="M18 30h24M18 40h24M18 50h14" class="ln"/><path d="M62 40h18" class="ln"/><path d="M76 34l6 6-6 6" class="ln"/><rect x="88" y="26" width="26" height="28" rx="4" fill="#2FBF71"/><path d="M95 40l4 4 8-8" stroke="#0E1014" stroke-width="3" fill="none"/></svg>
+          <span class="mono">01</span><h3>Abrir e reparar</h3><p>GLB, GLTF ou 3MF. A malha é checada ao abrir: buracos, faces viradas e duplicadas são corrigidos, e dá para simplificar mantendo as bordas entre cores.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="16" width="30" height="48" rx="4" fill="#E5372A"/><rect x="46" y="16" width="30" height="48" rx="4" fill="#2557E6"/><rect x="82" y="16" width="30" height="48" rx="4" fill="#F4B324"/></svg>
+          <span class="mono">02</span><h3>Separar por cor</h3><p>As cores do arquivo viram uma paleta. Pinte com pincel, preenchimento inteligente ou por altura, e cada cor vira uma peça encaixada no corpo.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="34" y="8" width="52" height="28" rx="4" fill="#E5372A"/><rect x="34" y="46" width="52" height="28" rx="4" fill="#E5372A"/><path d="M6 41h108" stroke="#F4B324" stroke-width="2" stroke-dasharray="4 4"/><rect x="54" y="30" width="12" height="22" rx="2" fill="#F4F1EA"/></svg>
+          <span class="mono">03</span><h3>Cortar com conector</h3><p>Corte em X, Y, Z ou pela face clicada. O conector entra sozinho no corte: pino, rosca, junta de bola, ímã ou interlock com taper.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 64h100" class="ln"/><rect x="16" y="42" width="22" height="22" rx="3" fill="#E5372A"/><rect x="44" y="50" width="18" height="14" rx="3" fill="#2557E6"/><rect x="68" y="36" width="16" height="28" rx="3" fill="#F4B324"/><rect x="90" y="54" width="14" height="10" rx="3" fill="#F4F1EA"/></svg>
+          <span class="mono">04</span><h3>Exportar 3MF</h3><p>Um 3MF com cada peça na sua cor, pronto para o fatiador, ou um ZIP de STLs. A base plana automática garante apoio firme na mesa.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="ferramenta" class="screen">
+    <div class="wrap">
+      <h2 class="h2">A ferramenta ao vivo, com o Diabinho</h2>
+      <div class="app-frame">
+        <div class="bar"><i></i><i></i><i></i><span class="mono">particolas · app</span><a class="mono" href="app.html?demo=1">tela cheia ↗</a></div>
+        <div class="view" id="appView">
+          <button class="btn pri" id="loadApp">Carregar a ferramenta com um exemplo</button>
+        </div>
+      </div>
+    <a class="btn pri only-small" href="app.html?demo=1">Abrir a ferramenta com o Diabinho</a>
+    </div>
+  </section>
+
+  <section id="conectores" class="screen">
+    <div class="wrap">
+      <h2 class="h2">Sete conectores, folga automática</h2>
+      <div class="conn">
+        <div><svg class="ci" viewBox="0 0 130 96" aria-hidden="true"><rect x="10" y="44" width="46" height="34" rx="4" fill="#E5372A"/><rect x="74" y="44" width="46" height="34" rx="4" fill="#E5372A" opacity=".55"/><rect x="48" y="55" width="34" height="12" rx="6" fill="#F4F1EA"/></svg><b>Pino</b><span class="mono">folga 0,12 mm · PLA 0,4</span><p>O mais simples: macho numa peça, furo na outra.</p></div>
+        <div><svg class="ci" viewBox="0 0 130 96" aria-hidden="true"><rect x="10" y="62" width="110" height="26" rx="4" fill="#E5372A"/><rect x="47" y="18" width="36" height="46" rx="3" fill="#F4F1EA"/><path d="M47 26l36 6M47 36l36 6M47 46l36 6M47 56l36 6" stroke="#0E1014" stroke-width="2.5"/></svg><b>Rosca</b><span class="mono">M6 a M20 · para de frente</span><p>A cabeça para exatamente na orientação do modelo.</p></div>
+        <div><svg class="ci" viewBox="0 0 130 96" aria-hidden="true"><rect x="58" y="58" width="14" height="30" fill="#F4F1EA"/><circle cx="65" cy="44" r="16" fill="#F4F1EA"/><path d="M38 44a27 27 0 1 1 54 0h-8a19 19 0 1 0-38 0z" fill="#2557E6"/><path d="M60 16h10" stroke="#0E1014" stroke-width="4"/></svg><b>Junta de bola</b><span class="mono">soquete com lábio e fendas</span><p>Articulação de action figure que segura a pose.</p></div>
+        <div><svg class="ci" viewBox="0 0 130 96" aria-hidden="true"><rect x="30" y="8" width="70" height="34" rx="12" fill="#E5372A"/><path d="M65 42l-10 6 20 6-20 6 20 6-10 6" stroke="#F4F1EA" stroke-width="3" fill="none"/><rect x="40" y="74" width="50" height="16" rx="4" fill="#E5372A" opacity=".55"/></svg><b>Bobble head</b><span class="mono">mola impressa ou comprada</span><p>A cabeça balança sobre uma mola.</p></div>
+        <div><svg class="ci" viewBox="0 0 130 96" aria-hidden="true"><rect x="10" y="64" width="110" height="24" rx="4" fill="#E5372A"/><path d="M55 64V38l-6-6 16-22 16 22-6 6v26z" fill="#F4F1EA"/><path d="M65 18v40" stroke="#0E1014" stroke-width="3"/></svg><b>Encaixe snap</b><span class="mono">bulbo com fenda</span><p>Entra com um clique e não sai sozinho.</p></div>
+        <div><svg class="ci" viewBox="0 0 130 96" aria-hidden="true"><rect x="20" y="30" width="90" height="56" rx="6" fill="#E5372A"/><circle cx="65" cy="58" r="15" fill="#0E1014"/><circle cx="65" cy="58" r="11" fill="#9BA1AB"/></svg><b>Ímã</b><span class="mono">bolso 6 × 3 mm</span><p>Peças que se trocam sem ferramenta.</p></div>
+        <div><svg class="ci" viewBox="0 0 130 96" aria-hidden="true"><path d="M14 10h102v30H92l-8 18H46l-8-18H14z" fill="#F4B324"/><path d="M14 62h24l8 18h38l8-18h24v28H14z" fill="#F4B324" opacity=".55"/></svg><b>Interlock</b><span class="mono">altura, parede e taper</span><p>A própria forma do corte vira o encaixe.</p></div>
+        <div class="note"><span class="mono">Impressora e material</span><p>Escolha bico, material e ajuste (justo, deslizante, solto): as folgas se recalculam para todos os conectores.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen close">
+    <div class="wrap">
+      <img src="landing/assets/particolas-ico.svg" alt="" class="mark" width="160" height="80">
+      <h2 class="h2 big">Seu modelo não sai do seu computador</h2>
+      <p class="lead">Todo o processamento acontece no navegador. Nenhum arquivo é enviado para servidor nenhum.</p>
+      <div class="actions"><a class="btn pri" href="app.html">Abrir a ferramenta</a><a class="btn sec" href="app.html?tour=1">Fazer o tour</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <img src="landing/assets/particolas-logo-branco.svg" alt="PARTICOLAS" width="120" height="24">
+    <span class="mono">Partes · partículas · ICO</span>
+    <span class="mono">Fontes: Barlow Condensed, IBM Plex (OFL) · 3D: three.js, Manifold</span>
+  </div>
+</footer>
+
+<script type="module" src="landing/js/landing.js"></script>
+</body>
+</html>

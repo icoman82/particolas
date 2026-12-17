@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PARTICOLAS — ferramenta</title>
+<link rel="icon" href="landing/assets/particolas-ico.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<style>
+  :root { --bg:#15171c; --panel:#1d2027; --line:#2c313b; --text:#e6e8ec; --mut:#9aa1ad; --acc:#4f8cff; --ok:#33c481; --warn:#f0a93b; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  #app { display:grid; grid-template-columns: 340px 1fr; height:100vh; }
+  #side { background:var(--panel); border-right:1px solid var(--line); overflow-y:auto; padding-bottom:40px; }
+  header { padding:12px 14px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; position:sticky; top:0; background:var(--panel); z-index:2; }
+  header h1 { font-size:15px; margin:0; flex:1; }
+  details { border-bottom:1px solid var(--line); }
+  summary { padding:10px 14px; cursor:pointer; font-weight:600; list-style:none; display:flex; gap:8px; align-items:center; }
+  summary::before { content:"▸"; color:var(--mut); transition:transform .15s; }
+  details[open] > summary::before { transform:rotate(90deg); }
+  summary .n { background:#2a2f39; border-radius:10px; padding:0 7px; font-size:11px; color:var(--mut); }
+  .body { padding:2px 14px 14px; }
+  .row { display:flex; gap:6px; align-items:center; margin:6px 0; flex-wrap:wrap; }
+  .row label { color:var(--mut); }
+  .grow { flex:1; }
+  button { background:#2a2f39; color:var(--text); border:1px solid #363c48; border-radius:6px; padding:6px 10px; cursor:pointer; font:inherit; }
+  button:hover { background:#323846; }
+  button.primary { background:#C8291D; border-color:#C8291D; color:#fff; } button.primary:hover { background:#B32418; }
+  input[type=checkbox], input[type=radio], input[type=range] { accent-color:#9BA1AB; }
+  button.primary:hover { filter:brightness(1.1); }
+  button.on { background:#24406f; border-color:var(--acc); }
+  button:disabled { opacity:.4; cursor:default; }
+  input[type=number], select, input[type=text] { background:#14161b; color:var(--text); border:1px solid #363c48; border-radius:5px; padding:4px 6px; font:inherit; }
+  input[type=number] { width:68px; }
+  input[type=range] { flex:1; accent-color:var(--acc); }
+  input[type=color] { width:28px; height:24px; border:none; padding:0; background:none; cursor:pointer; }
+  .hint { color:var(--mut); font-size:12px; margin:6px 0; }
+  .list { display:flex; flex-direction:column; gap:3px; margin:6px 0; }
+  .item { display:flex; align-items:center; gap:6px; padding:4px 6px; border-radius:6px; background:#191c22; border:1px solid transparent; }
+  .item.sel { border-color:var(--acc); background:#1c2535; }
+  .item .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+  .item .pct { color:var(--mut); font-size:11px; width:40px; text-align:right; }
+  .item button { padding:2px 6px; font-size:12px; }
+  .item.active-brush { outline:2px solid var(--warn); }
+  table.tol { width:100%; border-collapse:collapse; font-size:12px; }
+  table.tol td { padding:3px 2px; border-bottom:1px solid var(--line); }
+  table.tol td:last-child { text-align:right; color:var(--ok); font-variant-numeric:tabular-nums; }
+  #view { position:relative; overflow:hidden; }
+  #view canvas { display:block; }
+  #drop { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  #drop .box { border:2px dashed #3a4150; border-radius:14px; padding:40px 50px; text-align:center; color:var(--mut); background:rgba(20,22,27,.6); }
+  #drop.hide { display:none; }
+  #view.dragover #drop .box { border-color:var(--acc); color:var(--text); }
+  #status { position:absolute; left:12px; bottom:10px; color:var(--mut); font-size:12px; background:rgba(20,22,27,.75); padding:4px 8px; border-radius:6px; max-width:70%; }
+  #toolhint { position:absolute; top:10px; left:50%; transform:translateX(-50%); background:#24406f; padding:6px 12px; border-radius:8px; display:none; }
+  #busy { position:absolute; inset:0; background:rgba(10,12,15,.55); display:none; align-items:center; justify-content:center; font-size:15px; z-index:5; }
+  #busy.show { display:flex; }
+  .spin { width:22px; height:22px; border:3px solid #fff3; border-top-color:#fff; border-radius:50%; animation:sp 0.8s linear infinite; margin-right:10px; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .warn { color:var(--warn); }
+  .report { font-size:12px; margin:6px 0; }
+  .report div { padding:2px 0; }
+  .item .cut { width:auto; margin:0; accent-color:var(--acc); }
+  .sep { height:1px; background:var(--line); margin:10px 0; }
+  kbd { background:#2a2f39; border-radius:4px; padding:0 4px; font-size:11px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <header>
+      <h1><a href="./" title="Página inicial"><img src="landing/assets/particolas-logo-branco.svg" alt="PARTICOLAS" height="18" style="display:block"></a></h1>
+      <button id="btnTour" title="Tour guiado pelas ferramentas">Tour</button>
+      <button id="btnUndo" title="Desfazer (⌘Z)">↶</button><button id="btnRedo" title="Refazer (⌘⇧Z)">↷</button>
+      <button id="btnOpen" class="primary">Abrir…</button>
+      <input id="file" type="file" accept=".glb,.gltf,.3mf" hidden>
+    </header>
+
+    <details open id="secModel">
+      <summary>1. Modelo</summary>
+      <div class="body">
+        <div id="modelInfo" class="hint">Arraste um arquivo .glb ou .3mf para a área 3D, ou clique em <b>Abrir…</b></div>
+        <div class="row"><label>Altura (Z)</label><input id="inHeight" type="number" step="1" min="1"> mm
+          <button id="btnScale">Aplicar escala</button></div>
+        <div id="meshReport" class="report"></div>
+        <div class="row"><button id="btnRepair">🔧 Checar e reparar</button></div>
+        <div class="row"><label>Simplificar para</label>
+          <select id="selSimp"><option value="400000">400 mil</option><option value="250000" selected>250 mil</option><option value="150000">150 mil</option><option value="80000">80 mil</option><option value="40000">40 mil</option></select>
+          <button id="btnSimp">Simplificar</button></div>
+        <div class="hint">A simplificação mantém as bordas entre as cores.</div>
+      </div>
+    </details>
+
+    <details open id="secColors">
+      <summary>2. Cores <span class="n" id="nColors">0</span></summary>
+      <div class="body">
+        <div class="row"><label>Nº de cores</label><input id="inK" type="range" min="2" max="12" value="4"><span id="kVal">4</span>
+          <button id="btnRequant">Reagrupar</button></div>
+        <div class="list" id="paletteList"></div>
+        <div class="row"><button id="btnAddColor">+ Cor</button>
+          <span class="hint">clique na amostra = cor ativa · ★ = cor base (corpo)</span></div>
+        <div class="sep"></div>
+        <div class="row">
+          <button id="toolPaint" title="Pintar faces com a cor ativa">🖌 Pincel</button>
+          <button id="toolFill" title="Preencher com a cor ativa">🪣 Preencher</button>
+          <button id="toolPick" title="Pegar cor do modelo">💧</button>
+          <button id="toolSpot" title="Clique numa mancha: vira a cor ao redor">🩹 Corretor</button>
+        </div>
+        <div class="row"><label>Preencher por</label>
+          <select id="selFill">
+            <option value="smart">✨ inteligente (geometria + cor)</option>
+            <option value="region">região da mesma cor</option>
+            <option value="geom">geometria (até a quina)</option>
+            <option value="color">cor parecida (no modelo todo)</option>
+            <option value="above">altura: tudo acima do clique</option>
+            <option value="below">altura: tudo abaixo do clique</option>
+          </select></div>
+        <div class="row" id="rowFillTol"><label id="lblFillTol">Ângulo</label><input id="inFillTol" type="range" min="1" max="60" value="25"><span id="fillTolVal">25</span></div>
+        <div class="row" id="rowFillTol2" style="display:none"><label>Tolerância de cor</label><input id="inFillTol2" type="range" min="1" max="60" value="25"><span id="fillTol2Val">25</span></div>
+        <div class="row"><label>Raio do pincel</label><input id="inBrush" type="range" min="0.2" max="20" step="0.1" value="2"><span id="brushVal">2</span> mm</div>
+        <div class="row">
+          <button id="btnSmooth" title="Arredonda o contorno entre cores (rápido)">Suavizar contorno</button>
+          <button id="btnSmoothB" title="Refina a malha nas fronteiras e deixa a transição entre cores suave">✨ Bordas suaves</button>
+          <button id="btnRefine" title="Subdivide triângulos para contornos mais finos">Refinar malha</button>
+        </div>
+        <div class="row"><button id="btnIslands">Limpar ilhas</button><label>menores que</label><input id="inIsland" type="number" value="4" step="0.5" min="0"> mm²</div>
+      </div>
+    </details>
+
+    <details open id="secSplit">
+      <summary>3. Separar em peças</summary>
+      <div class="body">
+        <div class="row"><label><input type="radio" name="splitMode" value="inlay" checked> Por cor (incrustação)</label></div>
+        <div class="row" style="padding-left:20px"><label>Profundidade da cor</label><input id="inDepth" type="number" value="1.2" step="0.1" min="0.2"> mm</div>
+        <div class="row" style="padding-left:20px"><label><input type="checkbox" id="chkGap"> Folga entre cores (imprimir separado e encaixar)</label></div>
+        <div class="row"><label><input type="radio" name="splitMode" value="object" id="radObj"> Por objeto do arquivo</label></div>
+        <div class="row" style="padding-left:20px"><label><input type="checkbox" id="chkOverlap" checked> Remover sobreposições</label></div>
+        <div class="row"><button id="btnAnalyze" class="grow">🔍 Analisar cores (automático)</button></div>
+        <div id="splitReport" class="report"></div>
+        <div class="row"><button id="btnSplit" class="primary grow">Gerar peças</button></div>
+        <div class="hint">✂ na lista de cores = separar essa cor. Cores sem ✂ ficam no corpo.</div>
+        <div class="hint">Incrustação: cada cor vira uma peça com a espessura escolhida, encaixada no corpo da cor base (★). Na impressora multicor (AMS) deixe sem folga: as peças saem fundidas.</div>
+      </div>
+    </details>
+
+    <details open id="secParts">
+      <summary>4. Peças <span class="n" id="nParts">0</span></summary>
+      <div class="body">
+        <div class="list" id="partList"></div>
+        <div class="row">
+          <button id="btnMerge" title="Unir as peças selecionadas">Unir</button>
+          <button id="btnIsl" title="Separar ilhas soltas em peças">Separar ilhas</button>
+          <button id="btnDel">Excluir</button>
+          <button id="btnBack" title="Voltar ao modo de cores">↩ Cores</button>
+        </div>
+        <div class="row"><button id="btnInspect" class="grow">🩺 Inspecionar peças</button></div>
+        <div id="inspectReport" class="report"></div>
+        <div class="row"><label>Explodir</label><input id="inExplode" type="range" min="0" max="1" step="0.01" value="0"></div>
+        <div class="hint">Clique numa peça para selecionar (<kbd>Shift</kbd> = várias).</div>
+      </div>
+    </details>
+
+    <details open id="secBase">
+      <summary>Base na mesa</summary>
+      <div class="body">
+        <div class="row"><button id="btnFlatAuto" class="primary grow">⬇ Base plana automática</button><button id="btnFlatTest" title="Só mede, não altera">Medir</button></div>
+        <div class="row"><label>Cortar</label><input id="inFlat" type="number" value="1" step="0.2" min="0.1"> mm de baixo <button id="btnFlat">Aplicar</button></div>
+        <div class="row"><button id="toolLayFlat" class="grow">🛏 Deitar pela face (clique)</button></div>
+        <div id="flatInfo" class="hint">O automático acha o menor corte que dá um apoio firme na mesa.</div>
+      </div>
+    </details>
+
+    <details open id="secCut">
+      <summary>5. Corte</summary>
+      <div class="body">
+        <div class="row"><label>Plano</label>
+          <button data-axis="x" class="axis">X</button><button data-axis="y" class="axis">Y</button><button data-axis="z" class="axis on">Z</button>
+          <button id="toolCutFace" title="Clique numa face para alinhar o plano">Pela face</button>
+        </div>
+        <div class="row"><label>Posição</label><input id="inCutPos" type="range" step="0.1"><input id="inCutNum" type="number" step="0.1"></div>
+        <div class="row"><label>Inclinar</label><input id="inTiltA" type="number" value="0" step="5"> ° <input id="inTiltB" type="number" value="0" step="5"> °</div>
+        <div class="row"><label><input type="checkbox" id="chkShowPlane" checked> Mostrar plano</label>
+          <label><input type="checkbox" id="chkAutoConn" checked> Conectores automáticos</label></div>
+        <div class="row"><label><input type="checkbox" id="chkInterlock"> Interlock (encaixe pelo contorno)</label></div>
+        <div class="row" style="padding-left:20px"><label>Entra</label><input id="inIlH" type="number" value="3" step="0.5" min="0.5"> mm <label>Parede</label><input id="inIlWall" type="number" value="2" step="0.2" min="0.8"> mm</div>
+        <div class="row" style="padding-left:20px"><label>Taper</label><input id="inIlTaper" type="number" value="5" step="1" min="0" max="30"> ° <span class="hint">0 = reto</span></div>
+        <div class="row"><button id="btnCut" class="primary grow">Cortar peças selecionadas (ou todas)</button></div>
+      </div>
+    </details>
+
+    <details open id="secConn">
+      <summary>6. Conectores</summary>
+      <div class="body">
+        <div class="row"><label>Tipo</label>
+          <select id="selConn">
+            <option value="pin">Pino fixo (macho/fêmea)</option>
+            <option value="dowel">Pino solto (dois furos)</option>
+            <option value="snap">Encaixe bulb (pressão)</option>
+            <option value="thread">Rosca (macho/fêmea)</option>
+            <option value="magnet">Bolso para ímã</option>
+            <option value="ball">Junta de bola (action figure)</option>
+            <option value="bobble">Bobble Head (cabeça que balança)</option>
+          </select></div>
+        <div class="row"><label id="lblD">Diâmetro</label><input id="inConnD" type="number" value="5" step="0.5" min="1"> mm
+          <label id="lblL">Compr.</label><input id="inConnL" type="number" value="6" step="0.5" min="0.5"> mm</div>
+        <div class="row" id="rowThread" style="display:none"><label>Rosca</label>
+          <select id="selThread">
+            <option value="6,1.5">M6 × 1.5 (grossa p/ FDM)</option>
+            <option value="8,1.5" selected>M8 × 1.5 (grossa p/ FDM)</option>
+            <option value="10,2">M10 × 2</option>
+            <option value="12,2">M12 × 2</option>
+            <option value="16,2.5">M16 × 2.5</option>
+            <option value="20,3">M20 × 3</option>
+            <option value="8,1.25">M8 × 1.25 (ISO)</option>
+            <option value="10,1.5">M10 × 1.5 (ISO)</option>
+            <option value="custom">Personalizada</option>
+          </select>
+          <label>Passo</label><input id="inPitch" type="number" value="1.5" step="0.25" min="0.5"> mm</div>
+        <div class="row" id="rowThreadStop" style="display:none"><label>Parar antes</label><input id="inThreadStop" type="number" value="0" step="5" min="-90" max="90"> ° <span class="hint">ajuste fino se passar do ponto</span></div>
+ <div class="row" id="rowBobble" style="display:none"><label>Tipo</label>
+          <select id="selBobble"><option value="print">Mola impressa</option><option value="buy">Mola comprada (só furos)</option><option value="pivot">Pivô (ponta cônica)</option></select>
+          <label>Folga pescoço</label><input id="inBobGap" type="number" value="1.5" step="0.5" min="0.5"> mm</div>
+        <div class="row"><button id="toolConn" class="grow">➕ Colocar conector (clique na face)</button></div>
+        <div class="hint" id="connHint">O conector é colocado perpendicular à face clicada; a peça do outro lado recebe o furo. Use <b>Explodir</b> ou oculte peças (👁) para ver a face do corte.</div>
+      </div>
+    </details>
+
+    <details open id="secTol">
+      <summary>7. Tolerâncias</summary>
+      <div class="body">
+        <div class="row"><select id="selPrinter"></select><select id="selMat"></select></div>
+        <div class="row"><label>Ajuste dos pinos</label><select id="selFit"></select></div>
+        <table class="tol" id="tolTable"></table>
+        <div class="hint" id="tolNote"></div>
+      </div>
+    </details>
+
+    <details open id="secExport">
+      <summary>8. Exportar</summary>
+      <div class="body">
+        <div class="row"><label><input type="checkbox" id="chkSpread"> Espalhar peças na mesa</label></div>
+        <div class="row"><button id="btn3mf" class="primary grow">3MF multicor</button><button id="btnStl" class="grow">STL (zip)</button></div>
+        <div class="hint">3MF: um objeto por peça, com o nome e a cor. No Bambu/Orca, aceite "carregar como um objeto com várias peças" para manter montado e escolha o filamento de cada peça.</div>
+      </div>
+    </details>
+  </aside>
+  <main id="view">
+    <div id="drop"><div class="box"><div style="font-size:34px">⬇</div>Solte aqui um <b>.glb</b> ou <b>.3mf</b></div></div>
+    <div id="toolhint"></div>
+    <div id="status">Pronto.</div>
+    <div id="busy"><div class="spin"></div><span id="busyMsg">Processando…</span></div>
+  </main>
+</div>
+<script type="module" src="./js/app.js"></script>
+<script type="module" src="./js/tour.js"></script>
+</body>
+</html>
